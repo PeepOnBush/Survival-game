@@ -1,0 +1,69 @@
+[gd_scene load_steps=9 format=3 uid="uid://mjc5txo3s2dp"]
+
+[ext_resource type="Script" uid="uid://dhqbrqy7p4sd2" path="res://script/apple_tree.gd" id="1_hl03t"]
+[ext_resource type="Texture2D" uid="uid://nnrkurae6mxb" path="res://art/enviroment/survivalgame-appletree.png" id="1_xomgu"]
+[ext_resource type="Resource" uid="uid://dp0j6s2oq51gn" path="res://inventory/items/apple.tres" id="2_jeeu4"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hl03t"]
+atlas = ExtResource("1_xomgu")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jeeu4"]
+atlas = ExtResource("1_xomgu")
+region = Rect2(80, 0, 40, 40)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_yvmrx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hl03t")
+}],
+"loop": true,
+"name": &"apples",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jeeu4")
+}],
+"loop": true,
+"name": &"no_apples",
+"speed": 0.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_xomgu"]
+radius = 40.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_jeeu4"]
+radius = 5.0
+
+[node name="AppleTree" type="Node2D"]
+script = ExtResource("1_hl03t")
+item = ExtResource("2_jeeu4")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_yvmrx")
+animation = &"no_apples"
+
+[node name="pickable_area" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="pickable_area"]
+shape = SubResource("CircleShape2D_xomgu")
+
+[node name="Collision" type="StaticBody2D" parent="."]
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision"]
+position = Vector2(0, 7)
+shape = SubResource("CircleShape2D_jeeu4")
+debug_color = Color(0, 0.646311, 0.240092, 0.42)
+
+[node name="growth_timer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true
+
+[node name="Marker2D" type="Marker2D" parent="."]
+
+[connection signal="body_entered" from="pickable_area" to="." method="_on_pickable_area_body_entered"]
+[connection signal="body_exited" from="pickable_area" to="." method="_on_pickable_area_body_exited"]
+[connection signal="timeout" from="growth_timer" to="." method="_on_growth_timer_timeout"]
